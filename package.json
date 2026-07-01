@@ -1,0 +1,17 @@
+{
+  "name": "watch-party-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs && node --check public/app.js && node --check loader-smoke.mjs && node --check sync-architecture-smoke.mjs && node --check hls-manifest-regression.mjs",
+    "test:hls": "node hls-manifest-regression.mjs",
+    "test:security": "node security-regression.mjs",
+    "test:loader": "node loader-smoke.mjs",
+    "test:sync": "node sync-architecture-smoke.mjs"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.5"
+  }
+}

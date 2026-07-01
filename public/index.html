@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Watch Party Studio</title>
+    <link rel="stylesheet" href="/app.css?v=61" />
+    <script src="/vendor/hls.min.js?v=1" defer></script>
+    <script src="/app.js?v=61" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Watch Party Studio">
+          <span class="brand-mark">WP</span>
+          <span>
+            <strong>Watch Party Studio</strong>
+            <small id="sourceStatus">Каталог загружается</small>
+          </span>
+        </a>
+
+        <div class="top-actions">
+          <button class="secondary-button theme-toggle" id="themeToggle" type="button">Светлая</button>
+          <div class="identity">
+            <label for="viewerName">Имя</label>
+            <input id="viewerName" autocomplete="name" maxlength="40" />
+          </div>
+          <button class="secondary-button profile-trigger" id="profileButton" type="button">Войти</button>
+        </div>
+      </header>
+
+      <section id="profilePanel" class="profile-panel is-hidden" aria-label="Профиль">
+        <div class="side-head">
+          <div>
+            <p class="eyebrow">Аккаунт</p>
+            <h2 id="profileTitle">Вход и регистрация</h2>
+          </div>
+          <button class="icon-button" id="closeProfile" type="button" aria-label="Закрыть профиль">×</button>
+        </div>
+        <p id="profileStatus" class="profile-status">Регистрация необязательна, но с аккаунтом сохраняется история просмотра.</p>
+        <div class="auth-tabs" role="tablist" aria-label="Режим аккаунта">
+          <button class="auth-tab is-active" id="authRegister" type="button">Регистрация</button>
+          <button class="auth-tab" id="authLogin" type="button">Вход</button>
+          <button class="auth-tab" id="authGuest" type="button">Гость</button>
+        </div>
+        <div class="profile-form">
+          <label>
+            Имя
+            <input id="profileName" autocomplete="name" maxlength="40" />
+          </label>
+          <label>
+            Email
+            <input id="profileEmail" type="email" autocomplete="email" maxlength="80" />
+          </label>
+          <label id="profilePasswordLabel">
+            Пароль
+            <input id="profilePassword" type="password" autocomplete="current-password" maxlength="80" />
+          </label>
+          <div class="profile-actions">
+            <button class="primary-button" id="saveProfile" type="button">Зарегистрироваться</button>
+            <button class="secondary-button" id="profileLogout" type="button">Выйти</button>
+          </div>
+        </div>
+        <div class="profile-history-head">
+          <h3>История просмотра</h3>
+          <button class="secondary-button compact-button" id="clearHistory" type="button">Очистить</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+
+      <main id="homeView" class="workspace cinema-home">
+        <section class="catalog-pane" aria-label="Каталог">
+          <div class="pane-head">
+            <div>
+              <p class="eyebrow">Каталог</p>
+              <h1>Фильмы и сериалы</h1>
+            </div>
+            <button class="secondary-button" id="refreshCatalog" type="button">Обновить</button>
+          </div>
+
+          <div class="source-tabs" role="tablist" aria-label="Источник каталога">
+            <button class="source-tab is-active" type="button" data-source="uafix">UAFIX</button>
+            <button class="source-tab" type="button" data-source="filmix">Filmix</button>
+            <button class="source-tab" type="button" data-source="anilibria">AniLiberty</button>
+            <button class="source-tab" type="button" data-source="uakino">UAKino</button>
+            <button class="source-tab" type="button" data-source="kinoukr">KinoUkr</button>
+          </div>
+          <p id="sourceDescription" class="source-description"></p>
+
+          <div class="search-row">
+            <input id="searchInput" type="search" placeholder="Поиск по названию, жанру, году" autocomplete="off" />
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Тип контента">
+            <button class="tab is-active" type="button" data-type="all">Все</button>
+            <button class="tab" type="button" data-type="film">Фильмы</button>
+            <button class="tab" type="button" data-type="series">Сериалы</button>
+            <button class="tab" type="button" data-type="cartoon">Мультфильмы</button>
+          </div>
+
+          <div class="catalog-workspace">
+            <aside class="catalog-sidebar" aria-label="Фильтры каталога">
+              <div id="quickFilters" class="quick-filters" aria-label="Быстрые категории"></div>
+            </aside>
+
+            <div class="catalog-results">
+              <div class="catalog-bar">
+                <div id="catalogMeta" class="catalog-meta">0 позиций</div>
+                <div class="pager">
+                  <button class="icon-button" id="prevPage" type="button" aria-label="Предыдущая страница">‹</button>
+                  <form class="page-jump" id="pageJump" aria-label="Переход на страницу">
+                    <input id="pageInput" type="number" min="1" value="1" inputmode="numeric" aria-label="Номер страницы" />
+                    <span id="pageLabel">/ 1</span>
+                  </form>
+                  <button class="icon-button" id="nextPage" type="button" aria-label="Следующая страница">›</button>
+                </div>
+              </div>
+
+              <div id="catalogList" class="catalog-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="recent-rooms home-rooms" aria-label="Активные комнаты">
+          <div class="side-head">
+            <div>
+              <p class="eyebrow">Совместный просмотр</p>
+              <h2>Активные комнаты</h2>
+            </div>
+            <button class="secondary-button compact-button" id="refreshRooms" type="button">Обновить</button>
+          </div>
+          <div id="recentRooms" class="recent-room-list"></div>
+        </section>
+      </main>
+
+      <section class="detail-modal catalog-hero is-hidden" aria-label="Выбранный тайтл" aria-modal="true" role="dialog" tabindex="-1">
+        <div id="emptySelection" class="empty-state">
+          <p class="eyebrow">Онлайн-кинотеатр</p>
+          <h2>Выберите фильм или сериал</h2>
+          <p>Смотрите сразу или открывайте общий сеанс, где каждый участник может управлять просмотром.</p>
+        </div>
+
+        <article id="selectionCard" class="selection-card is-hidden">
+          <div class="poster-frame poster-large" id="selectionPoster"></div>
+          <div class="selection-body">
+            <button class="icon-button detail-close" id="closeDetails" type="button" aria-label="Закрыть карточку">×</button>
+            <p class="eyebrow" id="selectionType">Фильм</p>
+            <h2 id="selectionTitle"></h2>
+            <p id="selectionMeta" class="muted"></p>
+            <p id="selectionDescription" class="description"></p>
+
+            <div class="watch-card">
+              <div class="watch-card-head">
+                <div>
+                  <span>Просмотр</span>
+                  <strong>Запуск и совместная комната</strong>
+                </div>
+                <div class="action-row">
+                  <button class="primary-button" id="watchNow" type="button">Смотреть</button>
+                  <button class="secondary-button" id="createRoom" type="button">Смотреть вместе</button>
+                </div>
+              </div>
+              <p class="watch-note">В общем просмотре play, pause, перемотка и серии синхронизируются для всех участников.</p>
+
+              <div class="watch-config" id="watchConfig">
+                <div class="watch-config-head">
+                  <div>
+                    <span>Вариант просмотра</span>
+                    <strong id="playbackStatus">Получаю варианты</strong>
+                  </div>
+                  <button class="secondary-button compact-button" id="loadPlaybackOptions" type="button">Обновить</button>
+                </div>
+                <div class="watch-config-grid" id="watchConfigGrid">
+                  <label>
+                    Озвучка
+                    <select id="preVoiceSelect"></select>
+                  </label>
+                  <label>
+                    Сезон
+                    <select id="preSeasonSelect"></select>
+                  </label>
+                  <label>
+                    Серия
+                    <select id="preEpisodeSelect"></select>
+                  </label>
+                  <label>
+                    Качество
+                    <select id="preQualitySelect"></select>
+                  </label>
+                </div>
+                <p class="watch-config-summary" id="watchConfigSummary"></p>
+              </div>
+            </div>
+
+            <details class="settings-drawer">
+              <summary>Ручной источник</summary>
+              <div class="source-box">
+                <label for="videoSource">Источник видео</label>
+                <input id="videoSource" placeholder="UAFIX/Filmix-страница, HLS .m3u8 или MP4" />
+                <input id="sourceLabel" placeholder="Название ручного источника" />
+              </div>
+            </details>
+
+            <div class="details-grid">
+              <a id="sourceLink" target="_blank" rel="noreferrer">Страница источника</a>
+              <span id="detailStatus">Метаданные из локального индекса</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <main id="roomView" class="room-layout is-hidden">
+        <section class="screen-pane" aria-label="Совместный просмотр">
+          <div class="room-topline">
+            <button class="secondary-button" id="backToCatalog" type="button">← Каталог</button>
+            <div>
+              <p class="eyebrow" id="roomType">Комната</p>
+              <h1 id="roomTitle">Загрузка комнаты</h1>
+            </div>
+          </div>
+
+          <div class="room-share" id="roomShare">
+            <div>
+              <span>Ссылка на комнату</span>
+              <strong id="roomShareUrl">Готовлю ссылку</strong>
+            </div>
+            <div class="room-link-actions">
+              <button class="primary-button" id="copyRoomLink" type="button">Скопировать</button>
+              <button class="secondary-button" id="copyHostLink" type="button">Ссылка ведущего</button>
+            </div>
+          </div>
+
+          <div class="video-shell">
+            <video id="roomVideo" playsinline preload="auto"></video>
+            <iframe
+              id="roomEmbed"
+              class="room-embed is-hidden"
+              title="Embed player"
+              allow="autoplay; fullscreen; picture-in-picture"
+              allowfullscreen
+              referrerpolicy="strict-origin-when-cross-origin"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-popups"
+            ></iframe>
+            <div class="stream-overlay" id="videoOverlay">
+              <strong id="videoOverlayTitle">Подключаю поток</strong>
+              <span id="videoOverlayText">Получаю источник для совместного просмотра</span>
+            </div>
+            <div class="resume-panel is-hidden" id="resumePanel">
+              <span>Продолжить просмотр?</span>
+              <strong id="resumePanelTime">00:00</strong>
+              <div>
+                <button class="primary-button" id="resumeContinue" type="button">Продолжить</button>
+                <button class="secondary-button" id="resumeRestart" type="button">Сначала</button>
+              </div>
+            </div>
+            <div class="player-chrome" id="playerChrome">
+              <div class="player-progress-row">
+                <input id="playerSeek" type="range" min="0" max="1000" value="0" aria-label="Позиция просмотра" />
+              </div>
+              <div class="player-controls">
+                <div class="player-controls-left">
+                  <button class="play-control" id="playerToggle" type="button">Play</button>
+                  <button class="icon-control" id="playerMute" type="button" aria-label="Звук">Звук</button>
+                  <input id="playerVolume" class="volume-slider" type="range" min="0" max="1" step="0.01" value="1" aria-label="Громкость" />
+                  <span class="player-time-pill" aria-label="Время просмотра">
+                    <span id="playerCurrentTime">00:00</span>
+                    <span>/</span>
+                    <span id="playerDuration">00:00</span>
+                  </span>
+                </div>
+                <div class="player-controls-right">
+                  <button class="icon-control" id="playerBackTen" type="button" aria-label="Назад на 10 секунд">-10</button>
+                  <button class="icon-control" id="playerForwardTen" type="button" aria-label="Вперед на 10 секунд">+10</button>
+                  <button class="icon-control" id="playerFullscreen" type="button" aria-label="Во весь экран">⛶</button>
+                </div>
+              </div>
+            </div>
+            <button class="resume-button is-hidden" id="resumePlayback" type="button">Запустить просмотр</button>
+          </div>
+
+          <div class="playback-bar">
+            <div>
+              <span id="roomBadge">ID</span>
+              <strong id="roomSourceLabel">Источник</strong>
+              <span id="roomEpisodeLabel"></span>
+              <span id="streamStatus">Поток не подключен</span>
+              <span id="playerClock">00:00 / 00:00</span>
+            </div>
+            <div class="playback-actions">
+              <button class="secondary-button" id="backTen" type="button">-10 сек</button>
+              <button class="primary-button" id="togglePlayback" type="button">Play</button>
+              <button class="secondary-button" id="forwardTen" type="button">+10 сек</button>
+              <button class="secondary-button" id="syncPlayback" type="button">Синхронизировать</button>
+              <span id="hostStatus">Гость</span>
+            </div>
+          </div>
+
+          <div class="episode-panel is-hidden" id="episodePanel">
+            <div>
+              <span>Настройки просмотра</span>
+              <strong id="episodePanelTitle">Выберите серию</strong>
+            </div>
+            <div class="episode-controls">
+              <label>
+                Озвучка
+                <select id="voiceSelect" aria-label="Озвучка"></select>
+              </label>
+              <label>
+                Сезон
+                <select id="seasonSelect" aria-label="Сезон"></select>
+              </label>
+              <label>
+                Серия
+                <select id="episodeSelect" aria-label="Серия"></select>
+              </label>
+              <label>
+                Качество
+                <select id="qualitySelect" aria-label="Качество"></select>
+              </label>
+              <button class="secondary-button" id="updateEpisode" type="button">Включить</button>
+            </div>
+          </div>
+
+          <details class="settings-drawer room-settings">
+            <summary>Настройки источника</summary>
+            <div class="source-box room-source" id="roomSourceBox">
+              <label for="roomVideoSource">Источник видео</label>
+              <input id="roomVideoSource" placeholder="UAFIX/Filmix-страница, HLS .m3u8 или MP4" />
+              <input id="roomSourceName" placeholder="Название источника" />
+              <button class="secondary-button" id="updateSource" type="button">Сменить источник</button>
+            </div>
+          </details>
+        </section>
+
+        <aside class="side-pane" aria-label="Участники и чат">
+          <section>
+            <div class="side-head">
+              <h2>Участники</h2>
+              <span id="viewerCount">0</span>
+            </div>
+            <div id="viewerList" class="viewer-list"></div>
+          </section>
+
+          <section class="chat-panel">
+            <div class="side-head">
+              <h2>Чат</h2>
+              <span id="connectionState">offline</span>
+            </div>
+            <div id="chatMessages" class="chat-messages"></div>
+            <form id="chatForm" class="chat-form">
+              <input id="chatInput" maxlength="600" placeholder="Сообщение" autocomplete="off" />
+              <button class="primary-button" type="submit">Отправить</button>
+            </form>
+          </section>
+        </aside>
+      </main>
+      <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+    </div>
+  </body>
+</html>

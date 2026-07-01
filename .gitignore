@@ -1,0 +1,12 @@
+node_modules/
+.env
+.DS_Store
+
+# Runtime/generated state
+data/*
+!data/.gitkeep
+
+# Local logs and temporary artifacts
+*.log
+*.tmp
+coverage/
